@@ -1,0 +1,66 @@
+# The URL the site will be built for
+base_url = "https://zvenios.github.io/blog"
+title = "Zvenios Blog"
+default_language = "en"
+
+# Whether to automatically compile all Sass files in the sass directory
+compile_sass = true
+
+# Whether to build a search index to be used later on by a JavaScript library
+build_search_index = false
+
+taxonomies = [
+    { name = "tags" },
+]
+
+[languages.ru]
+title = "Zvenios Blog"
+taxonomies = [
+    { name = "tags" },
+]
+
+[translations]
+read_more = "Read more"
+switch_lang = "Русский"
+all_posts = "All posts"
+pinned_posts = "Pinned"
+search = "Search"
+search_placeholder = "Search by title, content..."
+filter_by_tags = "Filter by tags (match all selected):"
+reset_filters = "Reset"
+nothing_found = "No articles found matching your criteria."
+min_read = "min read"
+footer_code = "© 2026 zvenios. Website code and design are proprietary (All Rights Reserved)."
+footer_content_before = "Articles and post illustrations are licensed under"
+footer_content_after = ", unless noted otherwise."
+cc_license_url = "https://creativecommons.org/licenses/by/4.0/"
+footer_repo = "Repository"
+footer_license = "LICENSE"
+views = "views"
+
+[languages.ru.translations]
+read_more = "Читать далее"
+switch_lang = "English"
+all_posts = "Все статьи"
+pinned_posts = "Закреплённые"
+search = "Поиск"
+search_placeholder = "Поиск по заголовку и тексту статьи..."
+filter_by_tags = "Фильтр по тегам (совпадение всех выбранных):"
+reset_filters = "Сбросить"
+nothing_found = "По вашему запросу ничего не найдено."
+min_read = "мин."
+footer_code = "© 2026 zvenios. Код и дизайн сайта проприетарны (все права защищены)."
+footer_content_before = "Статьи и иллюстрации к постам доступны по лицензии"
+footer_content_after = ", если не указано иное."
+cc_license_url = "https://creativecommons.org/licenses/by/4.0/deed.ru"
+footer_repo = "Репозиторий"
+footer_license = "LICENSE"
+views = "просмотров"
+
+[markdown]
+
+[markdown.highlighting]
+theme = "catppuccin-mocha"
+
+[extra]
+repo_url = "https://github.com/zvenios/blog"

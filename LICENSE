@@ -1,0 +1,19 @@
+Copyright (c) 2026 zvenios (https://github.com/zvenios). All Rights Reserved.
+
+PROPRIETARY SOFTWARE AND CONTENT LICENSE
+
+1. Scope
+This license applies to all source code, HTML/Tera templates, CSS/SCSS stylesheets, JavaScript files, configuration files, and visual design assets contained in this repository, excluding the editorial content specified in Section 3.
+
+2. Restrictions
+Except as explicitly permitted by the hosting platform's Terms of Service (such as viewing or forking a public repository on GitHub), you may NOT, without the prior written permission of the copyright holder, zvenios (https://github.com/zvenios):
+- Copy, reproduce, distribute, or publicly display the software or design assets;
+- Modify, adapt, translate, or create derivative works based on the software or design assets;
+- Use the software or design assets, in whole or in part, for personal, educational, or commercial purposes;
+- Sublicense, sell, rent, or transfer any rights to the software or design assets.
+
+3. Editorial Content Exception (CC BY 4.0)
+All original articles, blog posts, written texts, and accompanying post illustrations/screenshots located within the `content/` directory (unless explicitly marked otherwise) are licensed separately under the Creative Commons Attribution 4.0 International License (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). You are free to share and adapt this content provided you give appropriate credit to "zvenios", include a direct link back to the original publication, and indicate if changes were made.
+
+4. Disclaimer
+THIS REPOSITORY AND ITS CONTENTS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE AUTHORIZED OR UNAUTHORIZED USE OF THIS REPOSITORY.

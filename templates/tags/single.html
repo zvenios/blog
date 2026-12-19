@@ -1,0 +1,45 @@
+{% extends "base.html" %} {% block title %}#{{ term.name }} — {{ config.title
+}}{% endblock %} {% block content %}
+<div class="feed-header">
+  <h1>#{{ term.name }}</h1>
+</div>
+
+<div class="posts-feed">
+  {% for page in term.pages %}
+  <article class="post-card">
+    <div class="post-meta">
+      <time datetime="{{ page.date }}">{{ page.date }}</time>
+      <span class="meta-dot">•</span>
+      <span class="meta-reading">
+        {% include "icons/clock.html" %} {{ page.reading_time }} {{
+        trans(key="min_read", lang=lang) }}
+      </span>
+    </div>
+
+    <h2 class="post-card-title">
+      <a href="{{ page.permalink }}">{{ page.title }}</a>
+    </h2>
+
+    {% if page.taxonomies.tags %}
+    <div class="post-tags">
+      {% for tag in page.taxonomies.tags %}
+      <a
+        class="tag-pill"
+        href="{{ get_taxonomy_url(kind='tags', name=tag, lang=lang) }}"
+        >{{ tag }}</a
+      >
+      {% endfor %}
+    </div>
+    {% endif %} {% if page.summary %}
+    <div class="post-summary">{{ page.summary | safe }}</div>
+    {% endif %}
+
+    <div class="post-card-footer">
+      <a class="read-more-btn" href="{{ page.permalink }}">
+        {{ trans(key="read_more", lang=lang) }}
+      </a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

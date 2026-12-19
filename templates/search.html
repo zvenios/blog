@@ -1,0 +1,240 @@
+{% extends "base.html" %} {% block title %}{{ section.title }} — {{ config.title
+}}{% endblock %} {% block content %} {% set posts_section =
+get_section(path="posts/_index.md", lang=lang) %} {% set tags_tax =
+get_taxonomy(kind="tags", lang=lang) %}
+
+<div class="search-panel">
+  <div class="search-input-row">
+    <div class="search-input-wrap">
+      {% include "icons/search-input.html" %}
+      <input
+        type="text"
+        id="search-input"
+        class="search-input"
+        placeholder="{{ trans(key='search_placeholder', lang=lang) }}"
+        autocomplete="off"
+      />
+    </div>
+    <button
+      type="button"
+      id="reset-filters"
+      class="reset-btn"
+      style="display: none"
+    >
+      {{ trans(key="reset_filters", lang=lang) }}
+    </button>
+  </div>
+
+  {% if tags_tax.items | length > 0 %}
+  <div class="search-tags-section">
+    <div class="search-tags-label">
+      {{ trans(key="filter_by_tags", lang=lang) }}
+    </div>
+    <div class="tags-cloud" id="tags-filter-list">
+      {% for term in tags_tax.items %}
+      <button type="button" class="tag-filter-btn" data-tag="{{ term.name }}">
+        {{ term.name }} <span class="tag-count">{{ term.pages | length }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div id="search-results" class="posts-feed"></div>
+<div id="search-empty" class="post-card empty-state" style="display: none">
+  {{ trans(key="nothing_found", lang=lang) }}
+</div>
+
+<template id="tpl-icon-pin">{% include "icons/pin.html" %}</template>
+<template id="tpl-icon-clock">{% include "icons/clock.html" %}</template>
+
+<script id="search-payload" type="application/json">
+  {
+      "articles": [
+          {% for p in posts_section.pages %}
+          {
+              "slug": {{ p.slug | json_encode() | safe }},
+              "title": {{ p.title | json_encode() | safe }},
+              "permalink": {{ p.permalink | json_encode() | safe }},
+              "date": {{ p.date | json_encode() | safe }},
+              "reading_time": {{ p.reading_time }},
+              "summary": {{ p.summary | default(value="") | safe | json_encode() | safe }},
+              "content": {{ p.content | striptags | json_encode() | safe }},
+              "tags": {{ p.taxonomies.tags | default(value=[]) | json_encode() | safe }},
+              "pinned": {{ p.extra.pinned | default(value=false) }}
+          }{% if not loop.last %},{% endif %}
+          {% endfor %}
+      ],
+      "i18n": {
+          "minRead": {{ trans(key="min_read", lang=lang) | json_encode() | safe }},
+          "readMore": {{ trans(key="read_more", lang=lang) | json_encode() | safe }},
+          "pinned": {{ trans(key="pinned_posts", lang=lang) | json_encode() | safe }},
+          "tagBaseUrl": {{ get_url(path="tags/", lang=lang) | json_encode() | safe }}
+      }
+  }
+</script>
+
+<script>
+  const payload = JSON.parse(
+    document.getElementById("search-payload").textContent,
+  );
+  const ARTICLES = payload.articles;
+  const {
+    minRead: T_MIN_READ,
+    readMore: T_READ_MORE,
+    pinned: T_PINNED,
+    tagBaseUrl: TAG_BASE_URL,
+  } = payload.i18n;
+  const ICON_PIN = document.getElementById("tpl-icon-pin").innerHTML;
+  const ICON_CLOCK = document.getElementById("tpl-icon-clock").innerHTML;
+
+  const searchInput = document.getElementById("search-input");
+  const resetBtn = document.getElementById("reset-filters");
+  const resultsEl = document.getElementById("search-results");
+  const emptyEl = document.getElementById("search-empty");
+  const tagButtons = document.querySelectorAll(".tag-filter-btn");
+
+  let selectedTags = new Set();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialTag = urlParams.get("tag");
+  if (initialTag) {
+    tagButtons.forEach((btn) => {
+      if (btn.dataset.tag.toLowerCase() === initialTag.toLowerCase()) {
+        selectedTags.add(btn.dataset.tag);
+        btn.classList.add("active");
+      }
+    });
+  }
+
+  tagButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tag = btn.dataset.tag;
+      if (selectedTags.has(tag)) {
+        selectedTags.delete(tag);
+        btn.classList.remove("active");
+      } else {
+        selectedTags.add(tag);
+        btn.classList.add("active");
+      }
+      renderResults();
+    });
+  });
+
+  searchInput.addEventListener("input", renderResults);
+
+  resetBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    selectedTags.clear();
+    tagButtons.forEach((btn) => btn.classList.remove("active"));
+    renderResults();
+  });
+
+  function renderResults() {
+    const query = searchInput.value.trim().toLowerCase();
+    const hasFilters = query.length > 0 || selectedTags.size > 0;
+    resetBtn.style.display = hasFilters ? "inline-flex" : "none";
+
+    const queryWords = query ? query.split(/\s+/) : [];
+
+    const filtered = ARTICLES.filter((article) => {
+      for (const reqTag of selectedTags) {
+        if (!article.tags.includes(reqTag)) {
+          return false;
+        }
+      }
+
+      if (queryWords.length > 0) {
+        const haystack = (article.title + " " + article.content).toLowerCase();
+        for (const word of queryWords) {
+          if (!haystack.includes(word)) {
+            return false;
+          }
+        }
+      }
+
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      resultsEl.innerHTML = "";
+      emptyEl.style.display = "block";
+      return;
+    }
+
+    emptyEl.style.display = "none";
+    resultsEl.innerHTML = filtered
+      .map((article) => {
+        const pinHtml = article.pinned
+          ? `<span class="pin-badge" title="${T_PINNED}">${ICON_PIN}</span>`
+          : "";
+
+        const tagsHtml =
+          article.tags.length > 0
+            ? `<div class="post-tags">${article.tags.map((t) => `<a class="tag-pill" href="${TAG_BASE_URL}${encodeURIComponent(t.toLowerCase())}/">${t}</a>`).join("")}</div>`
+            : "";
+
+        const summaryHtml = article.summary
+          ? `<div class="post-summary">${article.summary}</div>`
+          : "";
+
+        return `
+                    <article class="post-card">
+                        <div class="post-meta" data-slug="${article.slug}">
+                            ${pinHtml}
+                            <time datetime="${article.date}">${article.date}</time>
+                            <span class="meta-dot">•</span>
+                            <span class="meta-reading">
+                                ${ICON_CLOCK}
+                                ${article.reading_time} ${T_MIN_READ}
+                            </span>
+                            <span class="meta-dot">•</span>
+                            <span class="meta-views">
+                                {% include "icons/eye.html" %} <span class="views-count">_</span> {{
+                                trans(key="views", lang=lang) }}
+                            </span>
+                        </div>
+                        <h2 class="post-card-title">
+                            <a href="${article.permalink}">${article.title}</a>
+                        </h2>
+                        ${tagsHtml}
+                        ${summaryHtml}
+                        <div class="post-card-footer">
+                            <a class="read-more-btn" href="${article.permalink}">${T_READ_MORE}</a>
+                        </div>
+                    </article>
+                `;
+      })
+      .join("");
+
+    // Подгружаем просмотры для отрендеренных карточек (с кэшем, чтобы не спамить при поиске)
+    resultsEl.querySelectorAll(".post-meta[data-slug]").forEach((block) => {
+      const slug = block.dataset.slug;
+      const countEl = block.querySelector(".views-count");
+      if (!slug || !countEl) return;
+
+      if (window.viewsCache && window.viewsCache[slug] !== undefined) {
+        countEl.textContent = window.viewsCache[slug];
+        return;
+      }
+
+      window.viewsCache = window.viewsCache || {};
+      const url =
+        "https://zvenios.goatcounter.com/counter/" +
+        encodeURIComponent("/posts/" + slug) +
+        ".json";
+
+      fetch(url)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data) => {
+          window.viewsCache[slug] = data.count;
+          countEl.textContent = data.count;
+        })
+        .catch(() => {});
+    });
+  }
+
+  renderResults();
+</script>
+{% endblock %}

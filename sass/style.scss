@@ -1,0 +1,683 @@
+:root {
+    --bg-page: #f0f0f0;
+    --bg-card: #ffffff;
+    --bg-header: #ffffff;
+    --bg-tag: #f2f4f7;
+    --bg-tag-hover: #e5ebf1;
+    --text-primary: #111111;
+    --text-secondary: #5f666d;
+    --text-muted: #848d95;
+    --border-color: #e5e5e5;
+    --accent: #548eaa;
+    --accent-hover: #41728a;
+    --quote-bg: #f7f9fa;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] {
+    --bg-page: #121212;
+    --bg-card: #1c1c1e;
+    --bg-header: #1c1c1e;
+    --bg-tag: #26272b;
+    --bg-tag-hover: #32343a;
+    --text-primary: #e4e6eb;
+    --text-secondary: #a8b0b8;
+    --text-muted: #767e87;
+    --border-color: #2c2d30;
+    --accent: #68a4c2;
+    --accent-hover: #83b9d4;
+    --quote-bg: #232428;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+    line-height: 1.6;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 12px;
+}
+
+.icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* Шапка */
+.site-header {
+    background-color: var(--bg-header);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-inner {
+    min-height: 52px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 20px;
+}
+
+.site-logo {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.main-nav {
+    display: flex;
+    gap: 16px;
+}
+
+.main-nav a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 15px 0;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.main-nav a:hover {
+    color: var(--text-primary);
+}
+
+.main-nav a.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent);
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon-btn,
+.lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+.icon-btn {
+    padding: 6px 7px;
+}
+
+.icon-btn:hover,
+.lang-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.icon-sun {
+    display: none;
+}
+
+[data-theme="dark"] .icon-moon {
+    display: none;
+}
+
+[data-theme="dark"] .icon-sun {
+    display: inline-block;
+}
+
+/* Основной контент */
+.main-content {
+    padding-top: 16px;
+    padding-bottom: 36px;
+}
+
+/* Карусель закреплённых постов */
+.pinned-wrapper {
+    margin-bottom: 18px;
+}
+
+.pinned-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.pinned-section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.pinned-section-title:hover {
+    color: var(--accent);
+}
+
+.carousel-arrows {
+    display: flex;
+    gap: 6px;
+}
+
+.arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.arrow-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.pinned-carousel {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.pinned-carousel::-webkit-scrollbar {
+    height: 5px;
+}
+
+.pinned-carousel::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 4px;
+}
+
+.pinned-card {
+    flex: 0 0 330px;
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-top: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 14px 16px;
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.pinned-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.pinned-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.pinned-card-title {
+    margin: 0 0 8px 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-primary);
+}
+
+.pinned-card-summary {
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.pinned-card-footer {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.pin-badge {
+    display: inline-flex;
+    align-items: center;
+    color: var(--accent);
+}
+
+/* Заголовок раздела */
+.feed-header {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+}
+
+.feed-header h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+/* Теги (Хабы) */
+.post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background-color: var(--bg-tag);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tag-pill:hover {
+    background-color: var(--bg-tag-hover);
+    color: var(--accent);
+}
+
+/* Панель расширенного поиска */
+.search-panel {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+}
+
+.search-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-input-wrap {
+    position: relative;
+    flex: 1;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    padding: 9px 12px 9px 38px;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background-color: var(--bg-page);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.search-input:focus {
+    border-color: var(--accent);
+}
+
+.reset-btn {
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.reset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.search-tags-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.search-tags-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background-color: var(--bg-tag);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.tag-filter-btn:hover {
+    background-color: var(--bg-tag-hover);
+    color: var(--text-primary);
+}
+
+.tag-filter-btn.active {
+    background-color: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+}
+
+.tag-count {
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 32px 20px;
+}
+
+/* Карточки статей */
+.posts-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.post-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.15s ease;
+}
+
+.post-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border-color));
+}
+
+.post-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.meta-reading {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.post-card-title {
+    margin: 0 0 8px 0;
+    font-size: 1.35rem;
+    line-height: 1.3;
+    font-weight: 700;
+}
+
+.post-card-title a {
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.post-card-title a:hover {
+    color: var(--accent);
+}
+
+.post-summary {
+    color: var(--text-primary);
+    font-size: 0.96rem;
+    margin-bottom: 14px;
+}
+
+.post-summary p:first-child {
+    margin-top: 0;
+}
+
+.post-summary p:last-child {
+    margin-bottom: 0;
+}
+
+.read-more-btn {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.read-more-btn:hover {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+/* Полная статья */
+.post-full-title {
+    margin: 0 0 12px 0;
+    font-size: 1.75rem;
+    line-height: 1.3;
+}
+
+.post-body {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    margin-top: 16px;
+}
+
+.post-body a {
+    color: var(--accent);
+}
+
+.post-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+.post-body blockquote {
+    margin: 16px 0;
+    padding: 10px 16px;
+    border-left: 3px solid var(--accent);
+    background-color: var(--quote-bg);
+    color: var(--text-secondary);
+    border-radius: 0 4px 4px 0;
+}
+
+.post-body pre {
+    padding: 14px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.post-body code {
+    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+}
+
+/* Компактный мобильный вид */
+@media (max-width: 560px) {
+    .header-inner {
+        grid-template-columns: 1fr auto;
+        gap: 0;
+        padding-top: 8px;
+    }
+
+    .site-logo {
+        grid-column: 1;
+        grid-row: 1;
+        padding-bottom: 8px;
+    }
+
+    .header-controls {
+        grid-column: 2;
+        grid-row: 1;
+        padding-bottom: 8px;
+    }
+
+    .main-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        border-top: 1px solid var(--border-color);
+        gap: 16px;
+    }
+
+    .main-nav a {
+        padding: 8px 0;
+        font-size: 0.88rem;
+    }
+
+    .pinned-card {
+        flex: 0 0 84%;
+    }
+
+    .post-card,
+    .search-panel {
+        padding: 14px 16px;
+    }
+
+    .post-card-title {
+        font-size: 1.2rem;
+    }
+
+    .post-full-title {
+        font-size: 1.45rem;
+    }
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    flex: 1;
+    width: 100%;
+}
+
+/* Подвал сайта */
+.site-footer {
+    background-color: var(--bg-header);
+    border-top: 1px solid var(--border-color);
+    padding: 16px 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.site-footer a {
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.15s ease;
+}
+
+.site-footer a:hover {
+    color: var(--accent);
+}
+
+.footer-legal p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.footer-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}

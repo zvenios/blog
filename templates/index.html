@@ -1,0 +1,119 @@
+{% extends "base.html" %} {% block content %} {% set posts_section =
+get_section(path="posts/_index.md", lang=lang) %} {% set_global has_pinned =
+false %} {% for p in posts_section.pages %} {% if p.extra.pinned %}{% set_global
+has_pinned = true %}{% endif %} {% endfor %} {% if has_pinned %}
+<section class="pinned-wrapper">
+  <div class="pinned-header">
+    <a
+      href="{{ get_url(path='@/pinned/_index.md', lang=lang) }}"
+      class="pinned-section-title"
+    >
+      {% include "icons/pin.html" %}
+      <span>{{ trans(key="pinned_posts", lang=lang) }}</span>
+    </a>
+    <div class="carousel-arrows">
+      <button
+        type="button"
+        class="arrow-btn"
+        onclick="scrollPinned(-340)"
+        aria-label="Scroll left"
+      >
+        {% include "icons/chevron-left.html" %}
+      </button>
+      <button
+        type="button"
+        class="arrow-btn"
+        onclick="scrollPinned(340)"
+        aria-label="Scroll right"
+      >
+        {% include "icons/chevron-right.html" %}
+      </button>
+    </div>
+  </div>
+
+  <div class="pinned-carousel" id="pinned-carousel">
+    {% for w in range(start=100, end=-1, step_by=-1) %} {% for page in
+    posts_section.pages %} {% if page.extra.pinned %} {% set pw =
+    page.extra.pin_weight | default(value=0) %} {% if pw == w %}
+    <a class="pinned-card" href="{{ page.permalink }}">
+      <div class="pinned-card-meta">
+        <time>{{ page.date }}</time>
+        <span>•</span>
+        <span class="meta-reading">
+          {% include "icons/clock.html" %} {{ page.reading_time }} {{
+          trans(key="min_read", lang=lang) }}
+        </span>
+      </div>
+      <h3 class="pinned-card-title">{{ page.title }}</h3>
+      {% if page.summary %}
+      <div class="pinned-card-summary">{{ page.summary | striptags }}</div>
+      {% endif %}
+      <div class="pinned-card-footer">
+        <span>{{ trans(key="read_more", lang=lang) }}</span>
+        {% include "icons/arrow-right.html" %}
+      </div>
+    </a>
+    {% endif %} {% endif %} {% endfor %} {% endfor %}
+  </div>
+</section>
+
+<script>
+  function scrollPinned(offset) {
+    document
+      .getElementById("pinned-carousel")
+      .scrollBy({ left: offset, behavior: "smooth" });
+  }
+</script>
+{% endif %}
+
+<div class="posts-feed">
+  {% for page in posts_section.pages %}
+  <article class="post-card">
+    <div class="post-meta" data-slug="{{ page.slug }}">
+      {% if page.extra.pinned %}
+      <span
+        class="pin-badge"
+        title="{{ trans(key='pinned_posts', lang=lang) }}"
+      >
+        {% include "icons/pin.html" %}
+      </span>
+      {% endif %}
+      <time datetime="{{ page.date }}">{{ page.date }}</time>
+      <span class="meta-dot">•</span>
+      <span class="meta-reading">
+        {% include "icons/clock.html" %} {{ page.reading_time }} {{
+        trans(key="min_read", lang=lang) }}
+      </span>
+      <span class="meta-views">
+        {% include "icons/eye.html" %} <span class="views-count">_</span> {{
+        trans(key="views", lang=lang) }}
+      </span>
+    </div>
+
+    <h2 class="post-card-title">
+      <a href="{{ page.permalink }}">{{ page.title }}</a>
+    </h2>
+
+    {% if page.taxonomies.tags %}
+    <div class="post-tags">
+      {% for tag in page.taxonomies.tags %}
+      <a
+        class="tag-pill"
+        href="{{ get_taxonomy_url(kind='tags', name=tag, lang=lang) }}"
+        >{{ tag }}</a
+      >
+      {% endfor %}
+    </div>
+    {% endif %} {% if page.summary %}
+    <div class="post-summary">{{ page.summary | safe }}</div>
+    {% endif %}
+
+    <div class="post-card-footer">
+      <a class="read-more-btn" href="{{ page.permalink }}">
+        {{ trans(key="read_more", lang=lang) }}
+      </a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

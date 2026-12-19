@@ -1,0 +1,87 @@
+{% extends "base.html" %} {% block title %}{{ page.title }} — {{ config.title
+}}{% endblock %} {% block content %}
+<article class="post-card post-full">
+  <div class="post-meta" data-slug="{{ page.slug }}">
+    <time datetime="{{ page.date }}">{{ page.date }}</time>
+    <span class="meta-dot">•</span>
+    <span class="meta-reading">
+      {% include "icons/clock.html" %} {{ page.reading_time }} {{
+      trans(key="min_read", lang=lang) }}
+    </span>
+    <span class="meta-dot">•</span>
+    <span class="meta-views">
+      {% include "icons/eye.html" %} <span class="views-count">_</span> {{
+      trans(key="views", lang=lang) }}
+    </span>
+  </div>
+
+  <h1 class="post-full-title">{{ page.title }}</h1>
+
+  {% if page.taxonomies.tags %}
+  <div class="post-tags">
+    {% for tag in page.taxonomies.tags %}
+    <a
+      class="tag-pill"
+      href="{{ get_taxonomy_url(kind='tags', name=tag, lang=lang) }}"
+      >{{ tag }}</a
+    >
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="post-body">{{ page.content | safe }}</div>
+
+  <div class="giscus"></div>
+
+  <script>
+    (function () {
+      function getGiscusTheme() {
+        return document.documentElement.getAttribute("data-theme") === "dark"
+          ? "noborder_dark"
+          : "noborder_light";
+      }
+
+      function sendGiscusTheme(theme) {
+        const iframe = document.querySelector("iframe.giscus-frame");
+        if (!iframe) return;
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: theme } } },
+          "https://giscus.app",
+        );
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.setAttribute("data-repo", "zvenios/blog");
+      script.setAttribute("data-repo-id", "R_kgDOWZ6jdQ");
+      script.setAttribute("data-category", "Announcements");
+      script.setAttribute("data-category-id", "DIC_kwDOWZ6jdc4DN4HZ");
+      script.setAttribute("data-mapping", "specific");
+      script.setAttribute("data-term", "{{ page.slug }}");
+      script.setAttribute("data-strict", "1");
+      script.setAttribute("data-reactions-enabled", "1");
+      script.setAttribute("data-emit-metadata", "0");
+      script.setAttribute("data-input-position", "bottom");
+      script.setAttribute("data-theme", getGiscusTheme());
+      script.setAttribute("data-lang", "{{ lang }}");
+      script.setAttribute("data-loading", "lazy");
+      script.setAttribute("crossorigin", "anonymous");
+      script.async = true;
+
+      document.querySelector(".giscus").appendChild(script);
+
+      const observer = new MutationObserver(() => {
+        sendGiscusTheme(getGiscusTheme());
+      });
+
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    })();
+  </script>
+  <script>
+    window.goatcounter = { path: "/posts/{{ page.slug }}" };
+  </script>
+</article>
+{% endblock %}
