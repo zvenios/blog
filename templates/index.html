@@ -36,12 +36,16 @@ has_pinned = true %}{% endif %} {% endfor %} {% if has_pinned %}
     posts_section.pages %} {% if page.extra.pinned %} {% set pw =
     page.extra.pin_weight | default(value=0) %} {% if pw == w %}
     <a class="pinned-card" href="{{ page.permalink }}">
-      <div class="pinned-card-meta">
+      <div class="pinned-card-meta" data-slug="{{ page.slug }}">
         <time>{{ page.date }}</time>
         <span>•</span>
         <span class="meta-reading">
           {% include "icons/clock.html" %} {{ page.reading_time }} {{
           trans(key="min_read", lang=lang) }}
+        </span>
+        <span class="meta-views">
+          {% include "icons/eye.html" %} <span class="views-count">_</span> {{
+          trans(key="views", lang=lang) }}
         </span>
       </div>
       <h3 class="pinned-card-title">{{ page.title }}</h3>

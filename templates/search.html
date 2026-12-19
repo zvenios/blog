@@ -180,59 +180,37 @@ get_taxonomy(kind="tags", lang=lang) %}
           : "";
 
         return `
-                    <article class="post-card">
-                        <div class="post-meta" data-slug="${article.slug}">
-                            ${pinHtml}
-                            <time datetime="${article.date}">${article.date}</time>
-                            <span class="meta-dot">•</span>
-                            <span class="meta-reading">
-                                ${ICON_CLOCK}
-                                ${article.reading_time} ${T_MIN_READ}
-                            </span>
-                            <span class="meta-dot">•</span>
-                            <span class="meta-views">
-                                {% include "icons/eye.html" %} <span class="views-count">_</span> {{
-                                trans(key="views", lang=lang) }}
-                            </span>
-                        </div>
-                        <h2 class="post-card-title">
-                            <a href="${article.permalink}">${article.title}</a>
-                        </h2>
-                        ${tagsHtml}
-                        ${summaryHtml}
-                        <div class="post-card-footer">
-                            <a class="read-more-btn" href="${article.permalink}">${T_READ_MORE}</a>
-                        </div>
-                    </article>
-                `;
+          <article class="post-card">
+            <div class="post-meta" data-slug="${article.slug}">
+              ${pinHtml}
+              <time datetime="${article.date}">${article.date}</time>
+              <span class="meta-dot">•</span>
+              <span class="meta-reading">
+                ${ICON_CLOCK}
+                ${article.reading_time} ${T_MIN_READ}
+              </span>
+              <span class="meta-dot">•</span>
+              <span class="meta-views">
+                {% include "icons/eye.html" %} <span class="views-count">_</span> {{
+                trans(key="views", lang=lang) }}
+              </span>
+            </div>
+            <h2 class="post-card-title">
+              <a href="${article.permalink}">${article.title}</a>
+            </h2>
+            ${tagsHtml}
+            ${summaryHtml}
+            <div class="post-card-footer">
+              <a class="read-more-btn" href="${article.permalink}">${T_READ_MORE}</a>
+            </div>
+          </article>
+        `;
       })
       .join("");
 
-    // Подгружаем просмотры для отрендеренных карточек (с кэшем, чтобы не спамить при поиске)
-    resultsEl.querySelectorAll(".post-meta[data-slug]").forEach((block) => {
-      const slug = block.dataset.slug;
-      const countEl = block.querySelector(".views-count");
-      if (!slug || !countEl) return;
-
-      if (window.viewsCache && window.viewsCache[slug] !== undefined) {
-        countEl.textContent = window.viewsCache[slug];
-        return;
-      }
-
-      window.viewsCache = window.viewsCache || {};
-      const url =
-        "https://zvenios.goatcounter.com/counter/" +
-        encodeURIComponent("/posts/" + slug) +
-        ".json";
-
-      fetch(url)
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((data) => {
-          window.viewsCache[slug] = data.count;
-          countEl.textContent = data.count;
-        })
-        .catch(() => {});
-    });
+    if (typeof window.updateViewsCounters === "function") {
+      window.updateViewsCounters(resultsEl);
+    }
   }
 
   renderResults();

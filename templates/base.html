@@ -24,27 +24,6 @@
         );
       }
     </script>
-
-    <script>
-      document
-        .querySelectorAll(".post-meta[data-slug]")
-        .forEach(function (block) {
-          const slug = block.getAttribute("data-slug");
-          const url =
-            "https://zvenios.goatcounter.com/counter/" +
-            encodeURIComponent("/posts/" + slug) +
-            ".json";
-
-          fetch(url)
-            .then(function (r) {
-              return r.ok ? r.json() : Promise.reject();
-            })
-            .then(function (data) {
-              block.querySelector(".views-count").textContent = data.count;
-            })
-            .catch(function () {});
-        });
-    </script>
   </head>
   <body>
     <header class="site-header">
@@ -162,7 +141,65 @@
     <script
       data-goatcounter="https://zvenios.goatcounter.com/count"
       async
-      src="//gc.zgo.at/count.js"
+      src="https://zvenios.github.io/blog-res/view-counter.js"
     ></script>
+
+    <script>
+      (function () {
+        const GIST_ID = "0c0083bca293bdaaf2487fb945c93029";
+        const CACHE_KEY = "gc_views_cache_v1";
+        const CACHE_TIME = 2 * 60 * 1000;
+        let memoryCounts = null;
+
+        window.updateViewsCounters = function (root = document) {
+          if (!memoryCounts) return;
+          root.querySelectorAll("[data-slug]").forEach((block) => {
+            const slug = block.getAttribute("data-slug");
+            const countEl = block.querySelector(".views-count");
+            if (slug && countEl) {
+              countEl.textContent = memoryCounts[slug] ?? "0";
+            }
+          });
+        };
+
+        async function init() {
+          const bucket = Math.floor(Date.now() / CACHE_TIME);
+
+          try {
+            const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+            if (cachedRaw) {
+              const parsed = JSON.parse(cachedRaw);
+              if (parsed.bucket === bucket) {
+                memoryCounts = parsed.data;
+                window.updateViewsCounters();
+                return;
+              }
+            }
+          } catch (e) {}
+
+          const url =
+            "https://gist.githubusercontent.com/zvenios/" +
+            GIST_ID +
+            "/raw/views.json?t=" +
+            bucket;
+
+          try {
+            const res = await fetch(url);
+            if (!res.ok) return;
+            memoryCounts = await res.json();
+            window.updateViewsCounters();
+
+            try {
+              sessionStorage.setItem(
+                CACHE_KEY,
+                JSON.stringify({ bucket: bucket, data: memoryCounts }),
+              );
+            } catch (e) {}
+          } catch (e) {}
+        }
+
+        init();
+      })();
+    </script>
   </body>
 </html>
