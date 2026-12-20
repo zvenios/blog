@@ -48,14 +48,14 @@ search_placeholder = "Поиск по заголовку и тексту ста�
 filter_by_tags = "Фильтр по тегам (совпадение всех выбранных):"
 reset_filters = "Сбросить"
 nothing_found = "По вашему запросу ничего не найдено."
-min_read = "мин."
+min_read = "мин"
 footer_code = "© 2026 zvenios. Код и дизайн сайта проприетарны (все права защищены)."
 footer_content_before = "Статьи и иллюстрации к постам доступны по лицензии"
 footer_content_after = ", если не указано иное."
 cc_license_url = "https://creativecommons.org/licenses/by/4.0/deed.ru"
 footer_repo = "Репозиторий"
 footer_license = "LICENSE"
-views = "просмотров"
+views = "чтений"
 
 [markdown]
 
