@@ -1,55 +1,61 @@
-{% extends "base.html" %} {% block title %}{{ section.title }} — {{ config.title
-}}{% endblock %} {% block content %}
-<div class="feed-header">
-  <h1>{{ section.title }}</h1>
-</div>
+{% extends "base.html" %}
+{% block title %}{{ section.title }} — {{ config.title }}
+{% endblock %}
+{% block content %}
+  <div class="feed-header">
+    <h1>{{ section.title }}</h1>
+  </div>
 
-{% set posts_section = get_section(path="posts/_index.md", lang=lang) %}
+  {% set posts_section = get_section(path="posts/_index.md", lang=lang) %}
 
-<div class="posts-feed">
-  {% for w in range(start=100, end=-1, step_by=-1) %} {% for page in
-  posts_section.pages %} {% if page.extra.pinned %} {% set pw =
-  page.extra.pin_weight | default(value=0) %} {% if pw == w %}
-  <article class="post-card">
-    <div class="post-meta" data-slug="{{ page.slug }}">
-      <span class="pin-badge"> {% include "icons/pin.html" %} </span>
-      <time datetime="{{ page.date }}">{{ page.date }}</time>
-      <span class="meta-dot">•</span>
-      <span class="meta-reading">
-        {% include "icons/clock.html" %} {{ page.reading_time }} {{
-        trans(key="min_read", lang=lang) }}
-      </span>
-      <span class="meta-dot">•</span>
-      <span class="meta-views">
-        {% include "icons/eye.html" %} <span class="views-count">_</span> {{
-        trans(key="views", lang=lang) }}
-      </span>
-    </div>
+  <div class="posts-feed">
+    {% for w in range(start=100, end=-1, step_by=-1) %}
+      {% for page in posts_section.pages %}
+        {% if page.extra.pinned %}
+          {% set pw = page.extra.pin_weight | default(value=0) %}
+          {% if pw == w %}
+            <article class="post-card">
+              <div class="post-meta" data-slug="{{ page.slug }}">
+                <span class="pin-badge">{% include "icons/pin.html" %}</span>
+                <time datetime="{{ page.date }}">{{ page.date }}</time>
+                <span class="meta-dot">•</span>
+                <span class="meta-reading">
+                  {% include "icons/clock.html" %}
+                  {{ page.reading_time }}
+                  {{ trans(key="min_read", lang=lang) }}
+                </span>
+                <span class="meta-dot">•</span>
+                <span class="meta-views">
+                  {% include "icons/eye.html" %}
+                  <span class="views-count">0</span>
+                  {{ trans(key="views", lang=lang) }}
+                </span>
+              </div>
 
-    <h2 class="post-card-title">
-      <a href="{{ page.permalink }}">{{ page.title }}</a>
-    </h2>
+              <h2 class="post-card-title">
+                <a href="{{ page.permalink }}">{{ page.title }}</a>
+              </h2>
 
-    {% if page.taxonomies.tags %}
-    <div class="post-tags">
-      {% for tag in page.taxonomies.tags %}
-      <a
-        class="tag-pill"
-        href="{{ get_taxonomy_url(kind='tags', name=tag, lang=lang) }}"
-        >{{ tag }}</a
-      >
+              {% if page.taxonomies.tags %}
+                <div class="post-tags">
+                  {% for tag in page.taxonomies.tags %}
+                    <a class="tag-pill"
+                       href="{{ get_taxonomy_url(kind='tags', name=tag, lang=lang) }}">{{ tag }}</a>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if page.summary %}
+                <div class="post-summary">{{ page.summary | safe }}</div>
+              {% endif %}
+
+              <div class="post-card-footer">
+                <a class="read-more-btn" href="{{ page.permalink }}">{{ trans(key="read_more", lang=lang) }}</a>
+              </div>
+            </article>
+          {% endif %}
+        {% endif %}
       {% endfor %}
-    </div>
-    {% endif %} {% if page.summary %}
-    <div class="post-summary">{{ page.summary | safe }}</div>
-    {% endif %}
-
-    <div class="post-card-footer">
-      <a class="read-more-btn" href="{{ page.permalink }}">
-        {{ trans(key="read_more", lang=lang) }}
-      </a>
-    </div>
-  </article>
-  {% endif %} {% endif %} {% endfor %} {% endfor %}
-</div>
+    {% endfor %}
+  </div>
 {% endblock %}

@@ -1,39 +1,41 @@
-{% extends "base.html" %} {% block title %}{{ page.title }} — {{ config.title
-}}{% endblock %} {% block content %}
-<article class="post-card post-full">
-  <div class="post-meta" data-slug="{{ page.slug }}">
-    <time datetime="{{ page.date }}">{{ page.date }}</time>
-    <span class="meta-dot">•</span>
-    <span class="meta-reading">
-      {% include "icons/clock.html" %} {{ page.reading_time }} {{
-      trans(key="min_read", lang=lang) }}
-    </span>
-    <span class="meta-dot">•</span>
-    <span class="meta-views">
-      {% include "icons/eye.html" %} <span class="views-count">_</span> {{
-      trans(key="views", lang=lang) }}
-    </span>
-  </div>
+{% extends "base.html" %}
+{% block title %}{{ page.title }} — {{ config.title }}
+{% endblock %}
 
-  <h1 class="post-full-title">{{ page.title }}</h1>
+{% block content %}
+  <article class="post-card post-full">
+    <div class="post-meta" data-slug="{{ page.slug }}">
+      <time datetime="{{ page.date }}">{{ page.date }}</time>
+      <span class="meta-dot">•</span>
+      <span class="meta-reading">
+        {% include "icons/clock.html" %}
+        {{ page.reading_time }}
+        {{ trans(key="min_read", lang=lang) }}
+      </span>
+      <span class="meta-dot">•</span>
+      <span class="meta-views">
+        {% include "icons/eye.html" %}
+        <span class="views-count">0</span>
+        {{ trans(key="views", lang=lang) }}
+      </span>
+    </div>
 
-  {% if page.taxonomies.tags %}
-  <div class="post-tags">
-    {% for tag in page.taxonomies.tags %}
-    <a
-      class="tag-pill"
-      href="{{ get_taxonomy_url(kind='tags', name=tag, lang=lang) }}"
-      >{{ tag }}</a
-    >
-    {% endfor %}
-  </div>
-  {% endif %}
+    <h1 class="post-full-title">{{ page.title }}</h1>
 
-  <div class="post-body">{{ page.content | safe }}</div>
+    {% if page.taxonomies.tags %}
+      <div class="post-tags">
+        {% for tag in page.taxonomies.tags %}
+          <a class="tag-pill"
+             href="{{ get_taxonomy_url(kind='tags', name=tag, lang=lang) }}">{{ tag }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
 
-  <div class="giscus"></div>
+    <div class="post-body">{{ page.content | safe }}</div>
 
-  <script>
+    <div class="giscus"></div>
+
+    <script>
     (function () {
       function getGiscusTheme() {
         return document.documentElement.getAttribute("data-theme") === "dark"
@@ -79,9 +81,7 @@
         attributeFilter: ["data-theme"],
       });
     })();
-  </script>
-  <script>
-    window.goatcounter = { path: "/posts/{{ page.slug }}" };
-  </script>
-</article>
+    </script>
+    <script>window.goatcounter = { path: "/posts/{{ page.slug }}" };</script>
+  </article>
 {% endblock %}

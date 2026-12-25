@@ -1,205 +1,236 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="{{ lang }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{% block title %}{{ config.title }}{% endblock %}</title>
+
+    {% set current_item = page | default(value=section | default(value=false)) %}
+    {% if current_item and current_item.description %}
+      {% set meta_desc = current_item.description %}
+    {% elif page and page.summary %}
+      {% set meta_desc = page.summary | striptags | trim %}
+    {% elif config.languages[lang] and config.languages[lang].description %}
+      {% set meta_desc = config.languages[lang].description %}
+    {% else %}
+      {% set meta_desc = config.description | default(value="") %}
+    {% endif %}
+    <title>
+      {%- block title -%}
+        {%- if page and page.title -%}
+          {{ page.title }} — {{ config.title }}
+        {%- elif section and section.title -%}
+          {{ section.title }}
+        {%- elif term -%}
+          {{ term.name }} — {{ config.title }}
+        {%- else -%}
+          {{ config.title }}
+        {%- endif -%}
+      {%- endblock title -%}
+    </title>
+    {% if meta_desc %}
+      <meta name="description" content="{{ meta_desc }}" />
+    {% endif %}
+
+    {% if current_url %}
+      <link rel="canonical" href="{{ current_url | safe }}" />
+    {% endif %}
+    {% if current_item and current_item.translations %}
+      {% for tr in current_item.translations %}
+        <link rel="alternate"
+              hreflang="{{ tr.lang }}"
+              href="{{ tr.permalink | safe }}" />
+      {% endfor %}
+      <link rel="alternate"
+            hreflang="x-default"
+            href="{{ get_url(path='/', lang=config.default_language) | safe }}" />
+    {% endif %}
+
+    <meta property="og:site_name" content="{{ config.title }}" />
+    <meta property="og:image"
+          content="{{ get_url(path='og-default.png') | safe }}" />
+    {% if current_item and current_item.title %}
+      <meta property="og:title" content="{{ current_item.title }}" />
+    {% elif term %}
+      <meta property="og:title" content="{{ term.name }} — {{ config.title }}" />
+    {% else %}
+      <meta property="og:title" content="{{ config.title }}" />
+    {% endif %}
+    {% if meta_desc %}
+      <meta property="og:description" content="{{ meta_desc }}" />
+    {% endif %}
+    {% if current_url %}
+      <meta property="og:url" content="{{ current_url | safe }}" />
+    {% endif %}
+    <meta property="og:type"
+          content="{% if page %}article{% else %}website{% endif %}" />
+    <meta property="og:locale"
+          content="{% if lang == 'ru' %}ru_RU{% else %}en_US{% endif %}" />
+
     <link rel="stylesheet" href="{{ get_url(path='style.css') }}" />
     <script>
-      const savedTheme = localStorage.getItem("theme");
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
-
-      const iframe = document.querySelector("iframe.giscus-frame");
-      if (iframe) {
-        const newGiscusTheme =
-          newTheme === "dark" ? "noborder_dark" : "noborder_light";
-        iframe.contentWindow.postMessage(
-          { giscus: { setConfig: { theme: newGiscusTheme } } },
-          "https://giscus.app",
-        );
-      }
+    const savedTheme = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
     </script>
   </head>
+
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="site-logo" href="{{ get_url(path='/', lang=lang) }}">
-          {{ config.title }}
-        </a>
-
+        <a class="site-logo" href="{{ get_url(path='/', lang=lang) }}">{{ config.title }}</a>
         <nav class="main-nav">
-          <a
-            href="{{ get_url(path='/', lang=lang) }}"
-            class="{% if current_path == '/' or current_path == '/ru/' %}active{% endif %}"
-          >
+          <a href="{{ get_url(path='/', lang=lang) }}"
+             class="{% if current_path == '/' or current_path == '/ru/' %}active{% endif %}">
             {{ trans(key="all_posts", lang=lang) }}
           </a>
-          <a
-            href="{{ get_url(path='@/pinned/_index.md', lang=lang) }}"
-            class="{% if current_path is starting_with(pat='/pinned') or current_path is starting_with(pat='/ru/pinned') %}active{% endif %}"
-          >
+          <a href="{{ get_url(path='@/pinned/_index.md', lang=lang) }}"
+             class="{% if current_path is starting_with(pat='/pinned') or current_path is starting_with(pat='/ru/pinned') %}active{% endif %}">
             {{ trans(key="pinned_posts", lang=lang) }}
           </a>
-          <a
-            href="{{ get_url(path='@/search/_index.md', lang=lang) }}"
-            class="{% if current_path is starting_with(pat='/search') or current_path is starting_with(pat='/ru/search') %}active{% endif %}"
-          >
+          <a href="{{ get_url(path='@/search/_index.md', lang=lang) }}"
+             class="{% if current_path is starting_with(pat='/search') or current_path is starting_with(pat='/ru/search') %}active{% endif %}">
             {{ trans(key="search", lang=lang) }}
           </a>
         </nav>
-
         <div class="header-controls">
-          <a
-            href="{{ get_url(path='@/search/_index.md', lang=lang) }}"
-            class="icon-btn"
-            aria-label="{{ trans(key='search', lang=lang) }}"
-            title="{{ trans(key='search', lang=lang) }}"
-          >
-            {% include "icons/search.html" %}
-          </a>
+          <a href="{{ get_url(path='@/search/_index.md', lang=lang) }}"
+             class="icon-btn"
+             aria-label="{{ trans(key='search', lang=lang) }}"
+             title="{{ trans(key='search', lang=lang) }}">{% include "icons/search.html" %}</a>
 
-          <button
-            id="theme-toggle"
-            class="icon-btn"
-            aria-label="Toggle theme"
-            title="Сменить тему"
-          >
-            {% include "icons/moon.html" %} {% include "icons/sun.html" %}
+          <button type="button"
+                  id="theme-toggle"
+                  class="icon-btn"
+                  aria-label="{{ trans(key='toggle_theme', lang=lang) }}"
+                  title="{{ trans(key='toggle_theme', lang=lang) }}">
+            {% include "icons/moon.html" %}
+            {% include "icons/sun.html" %}
           </button>
 
-          {% set target_lang = "ru" %} {% if lang == "ru" %}{% set target_lang =
-          "en" %}{% endif %} {% set lang_url = get_url(path='/',
-          lang=target_lang) %} {% if page and page.translations %} {% for t in
-          page.translations %} {% if t.lang == target_lang %} {% set_global
-          lang_url = t.permalink %} {% endif %} {% endfor %} {% elif section and
-          section.translations %} {% for t in section.translations %} {% if
-          t.lang == target_lang %} {% set_global lang_url = t.permalink %} {%
-          endif %} {% endfor %} {% endif %}
-
-          <a class="lang-btn" href="{{ lang_url }}">
+          {% set target_lang = "ru" %}
+          {% if lang == "ru" %}
+            {% set target_lang = "en" %}
+          {% endif %}
+          {% set lang_url = get_url(path='/', lang=target_lang) %}
+          {% if page and page.translations %}
+            {% for t in page.translations %}
+              {% if t.lang == target_lang %}
+                {% set_global lang_url = t.permalink %}
+              {% endif %}
+            {% endfor %}
+          {% elif section and section.translations %}
+            {% for t in section.translations %}
+              {% if t.lang == target_lang %}
+                {% set_global lang_url = t.permalink %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          <a class="lang-btn" href="{{ lang_url }}" hreflang="{{ target_lang }}">
             {% include "icons/globe.html" %}
             <span>{{ trans(key="switch_lang", lang=lang) }}</span>
           </a>
         </div>
       </div>
     </header>
-
     <main class="container main-content">
       {% block content %}{% endblock %}
     </main>
-
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-legal">
           <p>{{ trans(key="footer_code", lang=lang) }}</p>
           <p>
             {{ trans(key="footer_content_before", lang=lang) }}
-            <a
-              href="{{ trans(key='cc_license_url', lang=lang) }}"
-              target="_blank"
-              rel="license noopener noreferrer"
-              >CC BY 4.0</a
-            >{{ trans(key="footer_content_after", lang=lang) }}
+            <a href="{{ trans(key='cc_license_url', lang=lang) }}"
+               target="_blank"
+               rel="license noopener noreferrer">CC BY 4.0</a>{{ trans(key="footer_content_after", lang=lang) }}
           </p>
         </div>
-
         {% if config.extra.repo_url %}
-        <div class="footer-links">
-          <a
-            href="{{ config.extra.repo_url }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            >{{ trans(key="footer_repo", lang=lang) }}</a
-          >
-          <span>•</span>
-          <a
-            href="{{ config.extra.repo_url }}/blob/main/LICENSE"
-            target="_blank"
-            rel="noopener noreferrer"
-            >{{ trans(key="footer_license", lang=lang) }}</a
-          >
-        </div>
+          <div class="footer-links">
+            <a href="{{ config.extra.repo_url }}"
+               target="_blank"
+               rel="noopener noreferrer">{{ trans(key="footer_repo", lang=lang) }}</a>
+            <span>•</span>
+            <a href="{{ config.extra.repo_url }}/blob/main/LICENSE"
+               target="_blank"
+               rel="noopener noreferrer">{{ trans(key="footer_license", lang=lang) }}</a>
+          </div>
         {% endif %}
       </div>
     </footer>
-
     <script>
-      const toggleBtn = document.getElementById("theme-toggle");
-      toggleBtn.addEventListener("click", () => {
-        const current = document.documentElement.getAttribute("data-theme");
-        const next = current === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("theme", next);
-      });
-    </script>
-
-    <script
-      data-goatcounter="https://zvenios.goatcounter.com/count"
-      async
-      src="https://zvenios.github.io/blog-res/view-counter.js"
-    ></script>
-
-    <script>
-      (function () {
-        const GIST_ID = "0c0083bca293bdaaf2487fb945c93029";
-        const CACHE_KEY = "gc_views_cache_v1";
-        const CACHE_TIME = 2 * 60 * 1000;
-        let memoryCounts = null;
-
-        window.updateViewsCounters = function (root = document) {
-          if (!memoryCounts) return;
-          root.querySelectorAll("[data-slug]").forEach((block) => {
-            const slug = block.getAttribute("data-slug");
-            const countEl = block.querySelector(".views-count");
-            if (slug && countEl) {
-              countEl.textContent = memoryCounts[slug] ?? "0";
-            }
+          const toggleBtn = document.getElementById("theme-toggle");
+          toggleBtn.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-theme");
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("theme", next);
           });
-        };
+    </script>
+    <script data-goatcounter="https://zvenios.goatcounter.com/count"
+            async
+            src="https://zvenios.github.io/blog-res/view-counter.js"></script>
+    <script>
+          (function () {
+            const GIST_ID = "0c0083bca293bdaaf2487fb945c93029";
+            const CACHE_KEY = "gc_views_cache_v1";
+            const CACHE_TIME = 2 * 60 * 1000;
+            let memoryCounts = null;
 
-        async function init() {
-          const bucket = Math.floor(Date.now() / CACHE_TIME);
+            window.updateViewsCounters = function (root = document) {
+              if (!memoryCounts) return;
+              root.querySelectorAll("[data-slug]").forEach((block) => {
+                const slug = block.getAttribute("data-slug");
+                const countEl = block.querySelector(".views-count");
+                if (slug && countEl) {
+                  countEl.textContent = memoryCounts[slug] ?? "0";
+                }
+              });
+            };
 
-          try {
-            const cachedRaw = sessionStorage.getItem(CACHE_KEY);
-            if (cachedRaw) {
-              const parsed = JSON.parse(cachedRaw);
-              if (parsed.bucket === bucket) {
-                memoryCounts = parsed.data;
+            async function init() {
+              const bucket = Math.floor(Date.now() / CACHE_TIME);
+
+              try {
+                const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+                if (cachedRaw) {
+                  const parsed = JSON.parse(cachedRaw);
+                  if (parsed.bucket === bucket) {
+                    memoryCounts = parsed.data;
+                    window.updateViewsCounters();
+                    return;
+                  }
+                }
+              } catch (e) {}
+
+              const url =
+                "https://gist.githubusercontent.com/zvenios/" +
+                GIST_ID +
+                "/raw/views.json?t=" +
+                bucket;
+
+              try {
+                const res = await fetch(url);
+                if (!res.ok) return;
+                memoryCounts = await res.json();
                 window.updateViewsCounters();
-                return;
-              }
+
+                try {
+                  sessionStorage.setItem(
+                    CACHE_KEY,
+                    JSON.stringify({ bucket: bucket, data: memoryCounts }),
+                  );
+                } catch (e) {}
+              } catch (e) {}
             }
-          } catch (e) {}
 
-          const url =
-            "https://gist.githubusercontent.com/zvenios/" +
-            GIST_ID +
-            "/raw/views.json?t=" +
-            bucket;
-
-          try {
-            const res = await fetch(url);
-            if (!res.ok) return;
-            memoryCounts = await res.json();
-            window.updateViewsCounters();
-
-            try {
-              sessionStorage.setItem(
-                CACHE_KEY,
-                JSON.stringify({ bucket: bucket, data: memoryCounts }),
-              );
-            } catch (e) {}
-          } catch (e) {}
-        }
-
-        init();
-      })();
+            init();
+          })();
     </script>
   </body>
 </html>

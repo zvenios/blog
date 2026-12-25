@@ -1,55 +1,58 @@
-{% extends "base.html" %} {% block title %}{{ section.title }} — {{ config.title
-}}{% endblock %} {% block content %} {% set posts_section =
-get_section(path="posts/_index.md", lang=lang) %} {% set tags_tax =
-get_taxonomy(kind="tags", lang=lang) %}
+{% extends "base.html" %}
+{% block title %}{{ section.title }} — {{ config.title }}
+{% endblock %}
 
-<div class="search-panel">
-  <div class="search-input-row">
-    <div class="search-input-wrap">
-      {% include "icons/search-input.html" %}
-      <input
-        type="text"
-        id="search-input"
-        class="search-input"
-        placeholder="{{ trans(key='search_placeholder', lang=lang) }}"
-        autocomplete="off"
-      />
+{% block content %}
+  {% set posts_section = get_section(path="posts/_index.md", lang=lang) %}
+  {% set tags_tax = get_taxonomy(kind="tags", lang=lang) %}
+
+  <div class="search-panel">
+    <div class="search-input-row">
+      <div class="search-input-wrap">
+        {% include "icons/search-input.html" %}
+        <input type="text"
+               id="search-input"
+               class="search-input"
+               placeholder="{{ trans(key='search_placeholder', lang=lang) }}"
+               autocomplete="off" />
+      </div>
+      {# djlint:off H021 #}
+      <button type="button"
+              id="reset-filters"
+              class="reset-btn"
+              style="display: none">{{ trans(key="reset_filters", lang=lang) }}</button>
+      {# djlint:on #}
     </div>
-    <button
-      type="button"
-      id="reset-filters"
-      class="reset-btn"
-      style="display: none"
-    >
-      {{ trans(key="reset_filters", lang=lang) }}
-    </button>
+
+    {% if tags_tax.items | length > 0 %}
+      <div class="search-tags-section">
+        <div class="search-tags-label">{{ trans(key="filter_by_tags", lang=lang) }}</div>
+        <div class="tags-cloud" id="tags-filter-list">
+          {% for term in tags_tax.items %}
+            <button type="button" class="tag-filter-btn" data-tag="{{ term.name }}">
+              {{ term.name }} <span class="tag-count">{{ term.pages | length }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
   </div>
 
-  {% if tags_tax.items | length > 0 %}
-  <div class="search-tags-section">
-    <div class="search-tags-label">
-      {{ trans(key="filter_by_tags", lang=lang) }}
-    </div>
-    <div class="tags-cloud" id="tags-filter-list">
-      {% for term in tags_tax.items %}
-      <button type="button" class="tag-filter-btn" data-tag="{{ term.name }}">
-        {{ term.name }} <span class="tag-count">{{ term.pages | length }}</span>
-      </button>
-      {% endfor %}
-    </div>
+  <div id="search-results" class="posts-feed"></div>
+  {# djlint:off H021 #}
+  <div id="search-empty" class="post-card empty-state" style="display: none">
+    {{ trans(key="nothing_found", lang=lang) }}
   </div>
-  {% endif %}
-</div>
+  {# djlint:on #}
 
-<div id="search-results" class="posts-feed"></div>
-<div id="search-empty" class="post-card empty-state" style="display: none">
-  {{ trans(key="nothing_found", lang=lang) }}
-</div>
+  <template id="tpl-icon-pin">
+    {% include "icons/pin.html" %}
+  </template>
+  <template id="tpl-icon-clock">
+    {% include "icons/clock.html" %}
+  </template>
 
-<template id="tpl-icon-pin">{% include "icons/pin.html" %}</template>
-<template id="tpl-icon-clock">{% include "icons/clock.html" %}</template>
-
-<script id="search-payload" type="application/json">
+  <script id="search-payload" type="application/json">
   {
       "articles": [
           {% for p in posts_section.pages %}
@@ -73,9 +76,9 @@ get_taxonomy(kind="tags", lang=lang) %}
           "tagBaseUrl": {{ get_url(path="tags/", lang=lang) | json_encode() | safe }}
       }
   }
-</script>
+  </script>
 
-<script>
+  <script>
   const payload = JSON.parse(
     document.getElementById("search-payload").textContent,
   );
@@ -214,5 +217,5 @@ get_taxonomy(kind="tags", lang=lang) %}
   }
 
   renderResults();
-</script>
+  </script>
 {% endblock %}

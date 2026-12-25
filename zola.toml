@@ -37,6 +37,7 @@ cc_license_url = "https://creativecommons.org/licenses/by/4.0/"
 footer_repo = "Repository"
 footer_license = "LICENSE"
 views = "views"
+toggle_theme = "Toggle theme"
 
 [languages.ru.translations]
 read_more = "Читать далее"
@@ -56,6 +57,7 @@ cc_license_url = "https://creativecommons.org/licenses/by/4.0/deed.ru"
 footer_repo = "Репозиторий"
 footer_license = "LICENSE"
 views = "чтений"
+toggle_theme = "Сменить тему"
 
 [markdown]
 
