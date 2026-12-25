@@ -1,18 +1,19 @@
 :root {
-    --bg-page: #f0f0f0;
-    --bg-card: #ffffff;
-    --bg-header: #ffffff;
-    --bg-tag: #f2f4f7;
-    --bg-tag-hover: #e5ebf1;
-    --text-primary: #111111;
-    --text-secondary: #5f666d;
-    --text-muted: #848d95;
-    --border-color: #e5e5e5;
-    --accent: #548eaa;
-    --accent-hover: #41728a;
-    --quote-bg: #f7f9fa;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --bg-page: #eceae4;
+    --bg-card: #faf9f5;
+    --bg-header: #faf9f5;
+    --bg-tag: #e6e3da;
+    --bg-tag-hover: #dad6ca;
+    --text-primary: #1f201d;
+    --text-secondary: #4d4e49;
+    --text-muted: #757670;
+    --border-color: #d5d1c7;
+    --accent: #276882;
+    --accent-hover: #1b4c60;
+    --quote-bg: #f1efe9;
+    --shadow-card: 0 2px 5px rgba(31, 32, 29, 0.05), 0 1px 2px rgba(31, 32, 29, 0.03);
 }
+
 
 [data-theme="dark"] {
     --bg-page: #121212;
